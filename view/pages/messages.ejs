@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+    <main class="page">
+        <div class="page-heading">
+            <div><p class="eyebrow">COMMUNITY BOARD</p><h1>Messages</h1></div>
+            <a class="button" href="/messages/new">Create a message</a>
+        </div>
+        <ul class="message-list">
+            <% for(const message of messages) { %>
+                <li class="message-card">
+                    <div class="message-meta"><h2><%= message.user %></h2><time><%= message.added.toLocaleString() %></time></div>
+                    <p class="message-text"><%= message.text %></p>
+                    <a class="text-link" href="/messages/<%= message.id %>">Read message <span aria-hidden="true">→</span></a>
+                </li>
+            <% } %>
+        </ul>
+    </main>
+</body>
+</html>

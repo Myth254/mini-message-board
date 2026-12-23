@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<main class="page form-page">
+   <h1>New Message</h1>
+   <% if (error) { %>
+      <p class="form-error" role="alert"><%= error %></p>
+   <% } %>
+
+   <form class="message-form" method="POST" action="/messages/new">
+      <label for="messageUser">Name</label>
+      <input type="text" id="messageUser" name="messageUser" placeholder="Enter name" value="<%= values.messageUser %>" required>
+
+      <label for="messageText">Message</label>
+      <textarea id="messageText" name="messageText" placeholder="Type your message" required><%= values.messageText %></textarea>
+
+      <button type="submit">Submit</button>
+   </form>
+   <p><a href="/messages">Back to messages</a></p>
+</main>
+</body>
+</html>
