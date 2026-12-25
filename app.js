@@ -2,6 +2,7 @@ const path = require("node:path");
 const express = require("express");
 const indexRouter = require("./routes/indexRouter");
 const messageRouter = require("./routes/messageRouter");
+const createSchema = require("./db/createSchema");
 
 const app = express()
 
@@ -17,9 +18,11 @@ app.use('/', indexRouter)
 app.use('/messages', messageRouter)
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, (error) => {
-    if (error) {
-        throw error;
-    }
-    console.log(`My first Express app - listening on port ${PORT}!`)
-})
+createSchema().then(() => {
+    app.listen(PORT, (error) => {
+        if (error) {
+            throw error;
+        }
+        console.log(`My first Express app - listening on port ${PORT}!`)
+    })
+});
