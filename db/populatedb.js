@@ -1,13 +1,7 @@
 const pool = require("./pool");
+const createSchema = require("./createSchema");
 
 const SQL = `
-CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    text VARCHAR (255),
-    "user" VARCHAR (255),
-    added TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-);
-
 INSERT INTO messages (text, "user", added)
 VALUES
     ('Welcome to the message board!', 'Elena', DEFAULT);
@@ -16,6 +10,7 @@ VALUES
 async function main() {
     console.log("seeding...");
     try {
+        await createSchema();
         await pool.query(SQL);
         console.log("done");
     } finally {
