@@ -1,53 +1,27 @@
-const messages = [
-  {
-    id: "1",
-    text: "Hi there!",
-    user: "Amando",
-    added: new Date()
-  },
-  {
-    id: "2",
-    text: "Hello World!",
-    user: "Charles",
-    added: new Date()
-  },
-  {
-    id: "3",
-    text: "What is going on?",
-    user: "Amando",
-    added: new Date()
-  },
-  {
-    id: "4",
-    text: "I think a game ...",
-    user: "Charles",
-    added: new Date()
-  },
-  {
-    id: "5",
-    text: "Oh nice",
-    user: "Amando",
-    added: new Date()
-  },
-  {
-    id: "6",
-    text: "Nice day.",
-    user: "Charles",
-    added: new Date()
-  }
-];
-let nextMessageId = messages.length + 1;
+const pool = require("../db/pool");
 
-function getAllMessages(req, res) {
-    const latestFirst = [...messages].sort((a, b) => b.added - a.added);
-    res.render('pages/messages', { title: 'Mini Messageboard', messages: latestFirst });
+async function getAllMessages(req, res) {
+    const { rows } = await pool.query(`
+        SELECT id, text, "user" AS user, added
+        FROM messages
+        ORDER BY added ASC, id ASC
+    `);
+
+    res.render('pages/messages', { title: 'Mini Messageboard', messages: rows });
 }
 
-function getMessageById(req, res) {
-    const message = messages.find(({ id }) => id === req.params.messageId)
+async function getMessageById(req, res) {
+    const { rows } = await pool.query(`
+        SELECT id, text, "user" AS user, added
+        FROM messages
+        WHERE id = $1
+    `, [req.params.messageId]);
+    const message = rows[0];
+
     if (!message) {
         return res.status(404).send('Message not found');
     }
+
     res.render('pages/message', { title: 'Message Details', message });
 }
 
@@ -56,10 +30,10 @@ function renderMessageForm(req, res) {
         title: 'New Message',
         error: null,
         values: { messageUser: '', messageText: '' }
-    })
+    });
 }
 
-function createMessage(req, res) {
+async function createMessage(req, res) {
     const body = req.body ?? {};
     const values = {
         messageUser: typeof body.messageUser === 'string' ? body.messageUser.trim() : '',
@@ -74,14 +48,12 @@ function createMessage(req, res) {
         });
     }
 
-    messages.push({
-        id: String(nextMessageId++),
-        user: values.messageUser,
-        text: values.messageText,
-        added: new Date()
-    });
-    res.redirect('/messages')
+    await pool.query(
+        'INSERT INTO messages (text, "user") VALUES ($1, $2)',
+        [values.messageText, values.messageUser]
+    );
+
+    res.redirect('/messages');
 }
 
-
-module.exports = { getAllMessages, getMessageById, renderMessageForm, createMessage }
+module.exports = { getAllMessages, getMessageById, renderMessageForm, createMessage };
